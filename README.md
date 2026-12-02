@@ -1,32 +1,81 @@
-# react-tab-refresh
+<div align="center">
 
-**Stop the Memory Bloat** — Automatically prune and re-hydrate your long-lived React apps to keep the browser fast.
+<a id="overview"></a>
 
-[![npm version](https://img.shields.io/npm/v/react-tab-refresh.svg)](https://www.npmjs.com/package/react-tab-refresh)
-[![Bundle Size](https://img.shields.io/bundlephobia/minzip/react-tab-refresh)](https://bundlephobia.com/package/react-tab-refresh)
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://opensource.org/licenses/MIT)
+# react-tab-refresh — Automatic Memory & State Pruning for React
+
+**Stop the memory bloat — a lightweight React library that monitors tab inactivity, DOM node count, and heap usage to automatically serialize essential state, unmount heavy component trees, and re-hydrate seamlessly when users return.**
+
+<br />
+
+<a id="tech-stack"></a>
+
+<!-- Tech Stack Badges (for-the-badge style) -->
+
+[![npm version](https://img.shields.io/npm/v/react-tab-refresh?style=for-the-badge&logo=npm&logoColor=white&color=CB3837)](https://www.npmjs.com/package/react-tab-refresh)
+[![Bundle Size](https://img.shields.io/bundlephobia/minzip/react-tab-refresh?style=for-the-badge&logo=rollupdotjs&logoColor=white&color=EC4A3F)](https://bundlephobia.com/package/react-tab-refresh)
+[![React](https://img.shields.io/badge/React%20%5E18.0-20232A?style=for-the-badge&logo=react&logoColor=61DAFB)](https://react.dev/)
+[![TypeScript](https://img.shields.io/badge/TypeScript%205-3178C6?style=for-the-badge&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![Vitest](https://img.shields.io/badge/Vitest-6E9F18?style=for-the-badge&logo=vitest&logoColor=white)](https://vitest.dev/)
+[![License](https://img.shields.io/badge/License-MIT-blue?style=for-the-badge)](#license)
+
+<br />
+
+<a id="cta-links"></a>
+
+<!-- Package & CTA Links -->
+<p align="center">
+  <a href="https://www.npmjs.com/package/react-tab-refresh"><b>NPM Package</b></a> &nbsp;•&nbsp;
+  <a href="#architecture"><b>Architecture</b></a> &nbsp;•&nbsp;
+  <a href="#core-features"><b>Core Features</b></a> &nbsp;•&nbsp;
+  <a href="#api-reference"><b>API Reference</b></a> &nbsp;•&nbsp;
+  <a href="https://github.com/TAIJULAMAN/react-tab-refresh-package/issues"><b>Report Bug</b></a> &nbsp;•&nbsp;
+  <a href="https://github.com/TAIJULAMAN/react-tab-refresh-package/issues"><b>Request Feature</b></a>
+</p>
+
+</div>
 
 ---
 
-## 📋 The Problem
+## Table of Contents
 
-In 2026, users keep tabs open for **weeks**. Even with optimized code, DOM nodes, event listeners, and JS heaps grow over time. This leads to:
-
-- **Tab Crashing**: Browser kills the process due to high memory usage
-- **System Slowdown**: Your app slows down the user's entire OS
-- **Stale Data**: Background tabs show data from 3 days ago
-
-## ✨ The Solution
-
-`react-tab-refresh` monitors your app's health. When a tab is hidden and exceeds memory limits or inactivity timers:
-
-1. **Serializes** your essential state to sessionStorage
-2. **Unmounts** the entire heavy React tree (freeing the heap)
-3. **Re-mounts** and restores everything instantly when the user returns
+- [ Title & Value Proposition](#overview)
+- [ Tech Stack Badges](#tech-stack)
+- [ Package & CTA Links](#cta-links)
+- [ The Problem & Solution](#problem-solution)
+- [ Quick Start & Installation](#quick-start)
+- [ Core Features & Capabilities](#core-features)
+  - [ Intelligent Inactivity & Memory Pruning](#inactivity-pruning)
+  - [ Persistent Prunable State Hooks](#prunable-hooks)
+  - [ Lifecycle Cleanup & Rehydration](#lifecycle-cleanup)
+- [ API Reference](#api-reference)
+- [ Advanced Usage & Troubleshooting](#advanced-usage)
+- [ Engineering Highlights & Architecture](#architecture)
+  - [ System Architecture Overview](#system-architecture)
+  - [ Browser Support & Capability Matrix](#browser-matrix)
+- [ Project Directory Structure](#project-structure)
+- [ Developer Info & Socials](#developer-info)
+- [ License](#license)
 
 ---
 
-## 🚀 Quick Start
+<a id="problem-solution"></a>
+
+## The Problem & Solution
+
+Modern users keep web application tabs open for **days or weeks**. Over time, DOM nodes, event listeners, and JS heaps grow—leading to tab crashes, OS slowdowns, and stale background data.
+
+When a tab becomes hidden and crosses your inactivity, memory, or DOM node thresholds, `react-tab-refresh` automatically:
+
+1. **Serializes** essential state cleanly to `sessionStorage` via `StorageManager`.
+2. **Unmounts** the heavy React subtree to release DOM nodes and heap memory.
+3. **Re-hydrates** and restores your component state seamlessly the moment the user returns.
+
+---
+
+<a id="quick-start"></a>
+
+## Quick Start & Installation
 
 ### Installation
 
@@ -38,32 +87,30 @@ yarn add react-tab-refresh
 pnpm add react-tab-refresh
 ```
 
-### 1. Wrap Your App
+### 1. Wrap Your Application
 
 ```tsx
-import { PruneProvider } from 'react-tab-refresh';
+import { PruneProvider } from "react-tab-refresh";
 
 function App() {
   return (
-    <PruneProvider config={{ pruneAfter: '30m' }}>
+    <PruneProvider config={{ pruneAfter: "30m" }}>
       <MainDashboard />
     </PruneProvider>
   );
 }
 ```
 
-### 2. Mark "Essential" State
+### 2. Mark Essential State
 
-Replace `useState` with `usePrunableState` for data that must survive the pruning process.
+Replace `useState` with `usePrunableState` for state that should survive tree unmounting:
 
 ```tsx
-import { usePrunableState } from 'react-tab-refresh';
+import { usePrunableState } from "react-tab-refresh";
 
 function SearchComponent() {
-  // This state will be saved to sessionStorage before the component is unmounted
-  // and restored automatically upon return.
-  const [results, setResults] = usePrunableState('search_results', []);
-  const [query, setQuery] = usePrunableState('search_query', '');
+  const [results, setResults] = usePrunableState("search_results", []);
+  const [query, setQuery] = usePrunableState("search_query", "");
 
   return (
     <div>
@@ -80,83 +127,83 @@ function SearchComponent() {
 }
 ```
 
-That's it! Your app will now automatically prune and rehydrate.
+---
+
+<a id="core-features"></a>
+
+## Core Features & Capabilities
+
+<a id="inactivity-pruning"></a>
+
+### **Intelligent Inactivity & Memory Pruning**
+
+- **Multi-Signal Triggers**: Prune based on tab inactivity duration (`'30m'`, `'1h'`, `'2d'`, or ms), DOM node count (`maxDomNodes`), or JS heap threshold (`maxMemoryMb`).
+- **Page Visibility Aware**: Tracks hidden tab transitions safely via `InactivityMonitor` without interrupting active sessions.
+
+<a id="prunable-hooks"></a>
+
+### **Persistent Prunable State Hooks**
+
+- **`usePrunableState`**: Drop-in `useState` replacement with custom serialization, validation, and TTL expiration.
+- **Storage Helpers**: Includes `useClearPrunableState` and `useStorageUsage` to audit or clear persisted keys on demand.
+
+<a id="lifecycle-cleanup"></a>
+
+### **Lifecycle Cleanup & Rehydration**
+
+- **Graceful Teardown**: Register cleanup callbacks (`registerCleanup`) to close WebSockets or cancel timers right before pruning.
+- **Smooth Return UX**: Display a custom `placeholder` skeleton during rehydration and trigger `onRehydrate` to reconnect live services.
 
 ---
 
-## 📚 API Reference
+<a id="api-reference"></a>
+
+## API Reference
 
 ### `<PruneProvider>`
-
-The main provider component that wraps your app.
 
 ```tsx
 <PruneProvider
   config={{
-    pruneAfter: '30m',              // When to prune (default: 30 minutes)
-    maxMemoryMb: 600,               // Memory threshold (Chrome only)
-    enableMemoryMonitoring: false,  // Enable memory-based pruning
-    maxDomNodes: 10000,             // DOM node threshold
-    onPrune: () => {},              // Callback before pruning
-    onRehydrate: () => {},          // Callback after rehydration
-    debug: false,                   // Enable debug logging
+    pruneAfter: "30m",             // Time before pruning (default: '30m')
+    maxMemoryMb: 600,              // Memory threshold in MB (Chrome/Edge)
+    enableMemoryMonitoring: false, // Enable memory-based pruning
+    maxDomNodes: 10000,            // Max DOM nodes threshold
+    onPrune: () => {},             // Hook before pruning
+    onRehydrate: () => {},         // Hook after rehydration
+    debug: false,                  // Enable debug logs
   }}
-  placeholder={<LoadingScreen />}   // Show during rehydration
+  placeholder={<LoadingScreen />}  // Shown while rehydrating
 >
   <App />
 </PruneProvider>
 ```
 
-#### Config Options
+| Config Option | Type | Default | Description |
+| :--- | :--- | :---: | :--- |
+| `pruneAfter` | `string \| number` | `'30m'` | Inactivity period before pruning (`'30m'`, `'1h'`, `'2d'`, or ms) |
+| `maxMemoryMb` | `number` | `undefined` | JS heap threshold in MB (Chrome/Edge only) |
+| `enableMemoryMonitoring` | `boolean` | `false` | Enables `performance.memory` monitoring |
+| `maxDomNodes` | `number` | `undefined` | DOM element count threshold before pruning |
+| `onPrune` | `() => void \| Promise<void>` | `undefined` | Callback executed prior to unmounting |
+| `onRehydrate` | `() => void \| Promise<void>` | `undefined` | Callback executed after rehydration |
+| `debug` | `boolean` | `false` | Logs pruning lifecycle events |
 
-| Option | Type | Default | Description |
-|--------|------|---------|-------------|
-| `pruneAfter` | `string \| number` | `'30m'` | Inactivity time before pruning. Supports: `'30m'`, `'1h'`, `'2d'`, or milliseconds |
-| `maxMemoryMb` | `number` | `undefined` | Memory threshold in MB (Chrome only) |
-| `enableMemoryMonitoring` | `boolean` | `false` | Enable memory-based pruning |
-| `maxDomNodes` | `number` | `undefined` | Maximum DOM nodes before pruning |
-| `onPrune` | `() => void \| Promise<void>` | `undefined` | Callback before pruning (for cleanup) |
-| `onRehydrate` | `() => void \| Promise<void>` | `undefined` | Callback after rehydration (for reconnection) |
-| `debug` | `boolean` | `false` | Enable debug logging |
-
-### `usePrunableState()`
-
-Drop-in replacement for `useState` with automatic persistence.
-
-```tsx
-const [state, setState] = usePrunableState(key, initialValue, options);
-```
-
-#### Parameters
+### `usePrunableState(key, initialValue, options?)`
 
 | Parameter | Type | Description |
-|-----------|------|-------------|
-| `key` | `string` | Unique storage key |
-| `initialValue` | `T` | Initial value (used if no stored value) |
-| `options` | `PrunableStateOptions<T>` | Optional configuration |
-
-#### Options
-
-```tsx
-interface PrunableStateOptions<T> {
-  serialize?: (value: T) => string;        // Custom serializer
-  deserialize?: (value: string) => T;      // Custom deserializer
-  validate?: (value: T) => boolean;        // Validate restored data
-  ttl?: number;                            // Time-to-live in ms
-  onExpired?: () => void;                  // Callback when data expires
-  debug?: boolean;                         // Enable debug logging
-}
-```
-
-#### Example with Options
+| :--- | :--- | :--- |
+| `key` | `string` | Unique storage identifier |
+| `initialValue` | `T` | Fallback initial state |
+| `options` | `PrunableStateOptions<T>` | Optional `serialize`, `deserialize`, `validate`, `ttl`, `onExpired`, `debug` |
 
 ```tsx
 const [user, setUser] = usePrunableState(
-  'current_user',
-  { id: null, name: '' },
+  "current_user",
+  { id: null, name: "" },
   {
     validate: (value) => value.id !== null,
-    ttl: 24 * 60 * 60 * 1000, // 24 hours
+    ttl: 24 * 60 * 60 * 1000,
     onExpired: () => fetchFreshUserData(),
   }
 );
@@ -164,199 +211,154 @@ const [user, setUser] = usePrunableState(
 
 ### `usePruningState()`
 
-Access pruning state and utilities.
-
 ```tsx
 const {
-  isPruned,           // Whether app is currently pruned
-  isRehydrating,      // Whether app is rehydrating
-  metrics,            // Current metrics (inactiveMs, memoryMb, etc.)
-  forceRehydrate,     // Force immediate rehydration
-  registerCleanup,    // Register cleanup function
-  unregisterCleanup,  // Unregister cleanup function
+  isPruned,
+  isRehydrating,
+  metrics,
+  forceRehydrate,
+  registerCleanup,
+  unregisterCleanup,
 } = usePruningState();
 ```
 
-#### Example: WebSocket Cleanup
-
-```tsx
-import { usePruningState } from 'react-tab-refresh';
-
-function ChatComponent() {
-  const { registerCleanup } = usePruningState();
-
-  useEffect(() => {
-    const ws = new WebSocket('wss://api.example.com/chat');
-
-    // Register cleanup to close WebSocket before pruning
-    registerCleanup('websocket', () => {
-      ws.close();
-    });
-
-    return () => ws.close();
-  }, [registerCleanup]);
-
-  return <div>Chat UI</div>;
-}
-```
-
 ---
 
-## ⚠️ Common Issues & Solutions
+<a id="advanced-usage"></a>
 
-### Issue: State Loss
+## Advanced Usage & Troubleshooting
 
-**Cause**: Non-serializable data (Functions, Classes) in state.
-
-**Solution**: Use the `transform` option or avoid storing non-serializable data.
+### Custom Serialization (Dates, Maps, Sets)
 
 ```tsx
-// ❌ Bad: Functions can't be serialized
-const [handler, setHandler] = usePrunableState('handler', () => {});
-
-// ✅ Good: Store serializable data only
-const [config, setConfig] = usePrunableState('config', { url: '/api' });
+const [timestamp, setTimestamp] = usePrunableState("timestamp", new Date(), {
+  serialize: (date) => date.toISOString(),
+  deserialize: (str) => new Date(str),
+});
 ```
 
-### Issue: Flicker on Return
-
-**Cause**: Re-mounting large trees takes time.
-
-**Solution**: Use the `placeholder` prop to show a skeleton screen.
+### WebSocket Cleanup & Monitoring
 
 ```tsx
-<PruneProvider
-  config={{ pruneAfter: '30m' }}
-  placeholder={<SkeletonScreen />}
->
-  <App />
-</PruneProvider>
-```
-
-### Issue: WebSocket Drop
-
-**Cause**: Unmounting closes active connections.
-
-**Solution**: Use `registerCleanup` to gracefully close and `onRehydrate` to reconnect.
-
-```tsx
-const { registerCleanup } = usePruningState();
+const { registerCleanup, metrics, isPruned, forceRehydrate } = usePruningState();
 
 useEffect(() => {
-  const ws = new WebSocket(url);
-
-  registerCleanup('websocket', () => {
-    ws.close();
-  });
-
+  const ws = new WebSocket("wss://api.example.com/chat");
+  registerCleanup("websocket", () => ws.close());
   return () => ws.close();
-}, []);
+}, [registerCleanup]);
 ```
 
-### Issue: Quota Exceeded
+### Common Issues & Solutions
 
-**Cause**: SessionStorage has a 5-10MB limit.
+| Issue | Cause | Solution |
+| :--- | :--- | :--- |
+| **State Loss** | Non-serializable functions or class instances | Persist serializable plain data or supply `serialize`/`deserialize` |
+| **Flicker on Return** | Re-mounting large trees takes frames | Pass a skeleton element to `<PruneProvider placeholder={...}>` |
+| **WebSocket Drop** | Unmounting disconnects live sockets | Use `registerCleanup` before prune and `onRehydrate` to reconnect |
+| **Quota Exceeded** | `sessionStorage` 5–10MB browser cap | Use `useState` for transient large arrays; persist only essential state |
 
-**Solution**: Reduce state size or use selective persistence.
-
-```tsx
-// Only persist essential data
-const [largeData, setLargeData] = useState([]); // Not persisted
-const [essentialData, setEssentialData] = usePrunableState('essential', {}); // Persisted
-```
-
----
-
-## 🎯 Advanced Usage
-
-### Custom Serialization
-
-For complex data types (Dates, Maps, Sets):
-
-```tsx
-const [timestamp, setTimestamp] = usePrunableState(
-  'timestamp',
-  new Date(),
-  {
-    serialize: (date) => date.toISOString(),
-    deserialize: (str) => new Date(str),
-  }
-);
-```
-
-### Conditional Pruning
-
-```tsx
-const { isPruned, forceRehydrate } = usePruningState();
-
-if (isPruned && userClickedButton) {
-  forceRehydrate();
-}
-```
-
-### Monitoring Metrics
-
-```tsx
-const { metrics } = usePruningState();
-
-console.log(`Inactive for: ${metrics.inactiveMs}ms`);
-console.log(`Memory usage: ${metrics.memoryMb}MB`);
-console.log(`DOM nodes: ${metrics.domNodes}`);
-```
-
----
-
-## 🧪 Testing
-
-The package includes comprehensive tests. Run them with:
+### Running Tests
 
 ```bash
-npm test
-```
-
-For coverage:
-
-```bash
-npm run test:coverage
+npm test              # Run Vitest unit suite
+npm run test:coverage # Generate V8 coverage report
 ```
 
 ---
 
-## 📦 Bundle Size
+<a id="architecture"></a>
 
-`react-tab-refresh` is designed to be lightweight:
+## Engineering Highlights & Architecture
 
-- **Minified**: ~8KB
-- **Gzipped**: ~3KB
+<a id="system-architecture"></a>
 
----
+### System Architecture Overview
 
-## 🌐 Browser Support
+`react-tab-refresh` pairs zero-dependency Rollup bundling (~8KB minified, ~3KB gzipped) with a decoupled monitor, storage adapter, and React context layer.
+
+```
++-----------------------------------------------------------------------------------+
+|                        React Application & PruneProvider                          |
+|   PruningContext | Children Tree | Rehydration Placeholder                        |
++-----------------------------------------------------------------------------------+
+                                          │
+          ┌───────────────────────────────┼───────────────────────────────┐
+          ▼                               ▼                               ▼
++-------------------+           +-------------------+           +-------------------+
+| InactivityMonitor |           |   State Hooks     |           |  StorageManager   |
+| Visibility API &  |           | usePrunableState  |           | Serializes State  |
+| Memory/DOM Checks |           | usePruningState   |           | to sessionStorage |
++-------------------+           +-------------------+           +-------------------+
+```
+
+<a id="browser-matrix"></a>
+
+### Browser Support & Capability Matrix
 
 | Feature | Chrome | Firefox | Safari | Edge |
-|---------|--------|---------|--------|------|
-| Page Visibility API | ✅ | ✅ | ✅ | ✅ |
-| SessionStorage | ✅ | ✅ | ✅ | ✅ |
-| Memory Monitoring | ✅ | ❌ | ❌ | ✅ |
+| :--- | :---: | :---: | :---: | :---: |
+| **Page Visibility API** | ✅ | ✅ | ✅ | ✅ |
+| **SessionStorage Persistence** | ✅ | ✅ | ✅ | ✅ |
+| **Heap Memory Monitoring** | ✅ | ❌ | ❌ | ✅ |
 
-**Note**: Memory monitoring (`performance.memory`) is Chrome/Edge only. The package gracefully degrades to time-based pruning on other browsers.
-
----
-
-## 🤝 Contributing
-
-Contributions are welcome! Please read our [Contributing Guide](CONTRIBUTING.md) for details.
+_Memory monitoring (`performance.memory`) is Chrome/Edge only and gracefully falls back to inactivity and DOM node pruning on other browsers._
 
 ---
 
-## 📄 License
+<a id="project-structure"></a>
 
-MIT © TAIJULAMAN
+## Project Directory Structure
+
+```plaintext
+react-tab-refresh-package/
+├── examples/                           # Basic and advanced React usage examples
+├── src/                                # Library TypeScript source
+│   ├── __tests__/                      # Vitest + Testing Library test suite
+│   ├── components/                     # PruneProvider tree lifecycle wrapper
+│   │   └── PruneProvider.tsx
+│   ├── context/                        # PruningContext state & cleanup registry
+│   │   └── PruningContext.tsx
+│   ├── core/                           # Inactivity, DOM & memory monitor
+│   │   └── InactivityMonitor.ts
+│   ├── hooks/                          # React hooks for state and pruning metrics
+│   │   ├── usePrunableState.ts
+│   │   └── usePruningState.ts
+│   ├── types/                          # Public TypeScript definitions
+│   │   └── index.ts
+│   ├── utils/                          # Storage adapter & helpers
+│   │   ├── helpers.ts
+│   │   └── StorageManager.ts
+│   └── index.ts                        # Public library exports
+├── LICENSE                             # MIT License
+├── package.json                        # Package manifest, Rollup & Vitest scripts
+├── README.md                           # Comprehensive documentation
+├── rollup.config.js                    # ESM/CJS & dts bundle configuration
+├── tsconfig.json                       # TypeScript compiler configuration
+└── vitest.config.ts                    # Vitest test configuration
+```
 
 ---
 
-## 🙏 Acknowledgments
+<a id="developer-info"></a>
 
-Inspired by the real-world problem of tab bloat in modern web applications. Built for the 2026 web where apps live in tabs for weeks.
+## Developer Info & Socials
+
+`react-tab-refresh` is created and maintained by:
+
+- **Md Shah Aman Patwary** — _Creator & Lead Software Engineer_
+  - 🌐 GitHub: [@TAIJULAMAN](https://github.com/TAIJULAMAN)
+  - 💼 LinkedIn: [shahamanpatwary](https://www.linkedin.com/in/shahamanpatwary/)
+  - 📧 Email: [mdshahamanpatwary@gmail.com](mailto:mdshahamanpatwary@gmail.com)
 
 ---
+
+<a id="license"></a>
+
+## License
+
+This project is licensed under the [MIT License](./LICENSE).
+
+<div align="center">
+  <b>Built with ❤️ to eliminate browser tab bloat in long-lived React apps</b>
+</div>
